@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <style>
+        .note {padding: 10px 0; margin: 5px 0; border-bottom: 1px solid lightblue}
+        .category-menu {margin: 20px 0}
+        .category-menu a {margin: 0 5px 0}
+    </style>
+
+    {% include 'partials/note_form.html' %}
+
+    <div class="category-menu">
+        <a href="/notes/" class="btn btn-outline-primary btn-sm">Все</a>
+        {% for category in categorys %}
+        <a href="/notes/?category_id={{category.id}}" class="btn btn-primary btn-sm">{{category.title}}</a>
+        {% endfor %}
+    </div>
+
+    {% for note in notes %}
+    <div class="note">
+        <h2>{{ note.title }}</h2>
+        <p>{{ note.content }}</p>
+        <span data-bs-toggle="but">{{ note.created_at.strftime('%d %B %Y') }}</span>
+        <a href="/note-edit/{{ note.id }}" class="text-primary">Редактировать</a>
+        <span onclick="noteDelete('{{ note.id }}')" class="text-danger" role="button">Удалить</span>
+        {% if note.pinned %}
+            <span onclick="togglePin('{{ note.id }}', true)" role="button">pinned</span>
+        {% else %}
+            <span onclick="togglePin('{{ note.id }}')"  role="button"class="text-secondary">pin</span>
+        {% endif %}
+        {% if note.category %}
+            {{ note.category.title }}
+        {% endif %}
+    </div>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+<form method="post" action="{{ form_action | default('/note-add/') }}" style="width: 400px">
+    <input type="text" name="title" style="width: 400px" placeholder="Заголовок" value="{{ note.title | default('John Doe') }}" />
+    <textarea name="content" style="width: 400px; height:100px; display: block">{{ note.content | default('any text') }}</textarea>
+    <select name="category_id">
+        <option value="0">Категория</option>
+        {% for category in categorys %}
+        <option value="{{category.id}}" {% if category.id == note.category_id %}selected{% endif %}>{{category.title}}</option>
+        {% endfor %}
+    </select>
+    <input type="submit" value="{{ button_text | default('Добавить') }}"/>
+</form>

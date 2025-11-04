@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% set button_text = "Редактировать" %}
+{% set form_action = "/note-add/?id=%s" % note.id %}
+{% include 'partials/note_form.html' %}
+
+{% endblock %}
