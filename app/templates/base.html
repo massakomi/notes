@@ -19,10 +19,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="#">Home</a>
-            </li>
-            <li class="nav-item">
+             <li class="nav-item">
               <a class="nav-link" href="/notes">Заметки</a>
             </li>
             <li class="nav-item">
@@ -31,6 +28,36 @@
             <li class="nav-item">
               <a class="nav-link" href="/mongo">Mongo</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/docs">Docs</a>
+            </li>
+            {% if user %}
+              {% if user|attr("email") %}
+                <li class="nav-item">
+                  <a class="nav-link" href="/auth/me">Профиль ({{ user.email }})</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="/auth/all_users/">Все пользователи</a>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" onclick="logout()">Выход</button>
+                </li>
+              {% else %}
+                <li class="nav-item">
+                  <a class="nav-link" href="/login">Вход</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="/register">Регистрация</a>
+                </li>
+              {% endif %}
+            {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="/login">Вход</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/register">Регистрация</a>
+            </li>
+            {% endif %}
           </ul>
         </div>
       </div>

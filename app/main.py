@@ -1,8 +1,12 @@
-from fastapi import FastAPI, Request
+import asyncio
+
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.auth.dependencies import get_current_user
+from app.models import User
 from app.router.auth import router as router_auth
 from app.router.pages import router as router_page
 from app.router.test import router as router_test
@@ -10,23 +14,25 @@ from app.router.test import router as router_test
 app = FastAPI()
 templates = Jinja2Templates(directory='app/templates')
 
-# Добавляем middleware для CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Разрешаем все источники
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_methods=["*"],  # Разрешаем все методы
-    allow_headers=["*"],  # Разрешаем все заголовки
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.mount('/static', StaticFiles(directory='app/static'), name='static')
 
 @app.get("/")
-def home_page(request: Request):
+def home_page(request: Request, user: User = Depends(get_current_user)):
+    print(user)
+    print(user.email)
     return templates.TemplateResponse(
         "home.html",
         {
             "request": request,
+            "user": user,
         }
     )
 

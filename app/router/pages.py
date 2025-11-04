@@ -1,14 +1,17 @@
+import random
 import shutil
 from typing import Annotated
 
-from fastapi import APIRouter, Request, Body, Form, Query, Path, Cookie, Header, File, UploadFile
+from fastapi import APIRouter, Request, Body, Form, Query, Path, Cookie, Header, File, UploadFile, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
 
+from app.auth.dependencies import get_current_user
 from app.dao.dao import NoteDAO, CategoryDAO
 from app.database import connection
+from app.models import User
 
 router = APIRouter(tags=['Notes'])
 
@@ -19,6 +22,7 @@ templates = Jinja2Templates(directory='app/templates')
 async def notes(
         request: Request,
         category_id: int | None = None,
+        user: User = Depends(get_current_user)
         # tag: str | None = None,
         # page: int = 1,
         # page_size: int = 3,
@@ -36,6 +40,7 @@ async def notes(
         {
             "request": request,
             "note": {},
+            "user": user,
             "notes": notes,
             "categorys": categorys,
             "filters": {
@@ -100,4 +105,21 @@ async def note_pin(id: Annotated[int, Body()], unpin: Annotated[bool, Body()]):
     return {'id': id, 'unpin': unpin}
 
 
+@router.get("/login/")
+async def login_page(request: Request):
+    return templates.TemplateResponse(
+        "auth/login.html",
+        {
+            "request": request,
+        }
+    )
 
+@router.get("/register/")
+async def register_page(request: Request):
+    return templates.TemplateResponse(
+        "auth/register.html",
+        {
+            "request": request,
+            "random": random.randint(1000, 9999),
+        }
+    )

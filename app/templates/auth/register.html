@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<form method="post">
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text" class="form-control" name="phone_number" placeholder="" value="+79091234569">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">First name</label>
+      <input type="text" class="form-control" name="first_name" placeholder="" value="Ivan">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Last name</label>
+      <input type="text" class="form-control" name="last_name" placeholder="" value="Ivanov">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email address</label>
+      <input type="email" class="form-control" name="email" placeholder="name@example.com" value="example{{random}}@mail.ru">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" placeholder="" value="123456">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password confirm</label>
+      <input type="password" class="form-control" name="confirm_password" placeholder="" value="123456">
+    </div>
+    <input type="button" class="btn btn-outline-primary" value="Зарегистрироваться" onclick="register(this.parentNode)" />
+</form>
+
+{% endblock %}

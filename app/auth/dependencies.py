@@ -8,31 +8,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 # from app.exceptions import TokenExpiredException, NoJwtException, NoUserIdException, ForbiddenException, TokenNoFound
 from app.dao.dao import UsersDAO
+from app.exceptions import TokenNoFound
 from app.models import User
 # from app.dao.session_maker import SessionDep
 
 
 def get_token(request: Request):
     token = request.cookies.get('users_access_token')
-    if not token:
-        raise SystemExit("TokenNoFound")
+    # if not token:
+    #     raise TokenNoFound
     return token
 
 
 async def get_current_user(token: str = Depends(get_token)):
+    if not token:
+        return User(email="")
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=settings.ALGORITHM)
     except JWTError:
-        raise SystemExit("NoJwtException")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Токен не валидный!')
 
     expire: str = payload.get('exp')
     expire_time = datetime.fromtimestamp(int(expire), tz=timezone.utc)
     if (not expire) or (expire_time < datetime.now(timezone.utc)):
-        raise SystemExit("TokenExpiredException")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Токен истек')
 
     user_id: str = payload.get('sub')
     if not user_id:
-        raise SystemExit("NoUserIdException")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Не найден ID пользователя')
 
     user = await UsersDAO.find_one_or_none_by_id(data_id=int(user_id))
     if not user:
@@ -71,13 +74,6 @@ async def get_current_user_optional(
 async def get_current_admin_user(current_user: User = Depends(get_current_user)):
     if current_user.role.id in [3, 4]:
         return current_user
-    raise SystemExit("ForbiddenException")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Недостаточно прав!')
 
 
-# async def get_blog_info(
-#         blog_id: int,
-#         session: AsyncSession = SessionDep,
-#         user_data: User | None = Depends(get_current_user_optional)
-# ) -> BlogFullResponse | BlogNotFind:
-#     author_id = user_data.id if user_data else None
-#     return await BlogDAO.get_full_blog_info(session=session, blog_id=blog_id, author_id=author_id)

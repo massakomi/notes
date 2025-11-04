@@ -82,6 +82,24 @@ class BaseDAO:
         result = await session.execute(query)
         return result.scalar_one_or_none()
 
+    @classmethod
+    @connection
+    async def find_all(cls, session: AsyncSession, filters: BaseModel | None):
+        if filters:
+            filter_dict = filters.model_dump(exclude_unset=True)
+        else:
+            filter_dict = {}
+        logger.info(f"Поиск всех записей {cls.model.__name__} по фильтрам: {filter_dict}")
+        try:
+            query = select(cls.model).filter_by(**filter_dict)
+            result = await session.execute(query)
+            records = result.scalars().all()
+            logger.info(f"Найдено {len(records)} записей.")
+            return records
+        except SQLAlchemyError as e:
+            logger.error(f"Ошибка при поиске всех записей по фильтрам {filter_dict}: {e}")
+            raise
+
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     # Общие системные методы
     @classmethod

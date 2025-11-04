@@ -4,15 +4,44 @@ function addNote() {
     const jsonData = formDataToJson(new FormData(formElement));
 }
 
+async function login(formElement) {
+    let body = Object.fromEntries(new FormData(formElement))
+    let result = await sendQuery('/auth/login', body)
+    if (result === true) {
+        location.href = '/notes'
+    } else {
+        alert(result.detail[0].msg)
+    }
+}
+
+async function register(formElement) {
+    let body = Object.fromEntries(new FormData(formElement))
+    let result = await sendQuery('/auth/register', body)
+    if (result === true) {
+        await login(formElement)
+        // location.href = '/login'
+    } else {
+        alert(result.detail)
+    }
+}
+
+async function logout() {
+    const url = '/auth/logout'
+    await sendQuery(url, {})
+    location.href = '/'
+}
+
 async function noteDelete(id) {
     const url = '/note-delete/' + id
     await sendQuery(url, {}, 'DELETE')
+    location.reload()
 }
 
 async function togglePin(id, unpin = false) {
     let body = {id, unpin}
     const url = '/note-pin/'
     await sendQuery(url, body)
+    location.reload()
 }
 
 async function sendQuery(url, body, method='POST') {
@@ -25,11 +54,13 @@ async function sendQuery(url, body, method='POST') {
     })
     if (response.ok) {
         let text = await response.text();
-        location.reload()
         console.log(text)
+        return true
     } else {
         try {
-            await Promise.reject(response)
+            return await response.json()
+            // console.log(json)
+            // await Promise.reject(response)
         } catch (e) {
             console.error(e.status, e.statusText)
         }

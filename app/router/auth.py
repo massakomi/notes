@@ -1,6 +1,7 @@
 from typing import List
-from fastapi import APIRouter, Response, Depends
+from fastapi import APIRouter, Response, Depends, HTTPException
 from pydantic import BaseModel
+from starlette import status
 
 #from loguru import logger
 
@@ -22,7 +23,7 @@ async def register_user(user_data: SUserRegister) -> dict:
     print("Register")
     user = await UsersDAO.find_one_or_none(filters=EmailModel(email=user_data.email))
     if user:
-        raise SystemExit("UserAlreadyExistsException")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Пользователь уже существует')
     user_data_dict = user_data.model_dump()
     del user_data_dict['confirm_password']
     await UsersDAO.add_values(values=SUserAddDB(**user_data_dict))
@@ -33,7 +34,7 @@ async def register_user(user_data: SUserRegister) -> dict:
 async def auth_user(response: Response, user_data: SUserAuth):
     check = await authenticate_user(email=user_data.email, password=user_data.password)
     if check is None:
-        raise SystemExit("IncorrectEmailOrPasswordException")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Неверная почта или пароль')
     access_token = create_access_token({"sub": str(check.id)})
     response.set_cookie(key="users_access_token", value=access_token, httponly=False)
     return {'ok': True, 'access_token': access_token, 'message': 'Авторизация успешна!'}
