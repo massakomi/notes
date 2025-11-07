@@ -1,19 +1,19 @@
 import random
-import shutil
 from typing import Annotated
 
-from fastapi import APIRouter, Request, Body, Form, Query, Path, Cookie, Header, File, UploadFile, Depends
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Request, Body, Form, Query, Path, Depends
+from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
-from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
 
 from app.auth.dependencies import get_current_user
 from app.dao.dao import NoteDAO, CategoryDAO
-from app.database import connection
-from app.models import User
+from app.models import User, Note
+from app.validation import NoteAdd, NoteDelete
 
-router = APIRouter(tags=['Notes'])
+router = APIRouter(
+    tags=['Notes'],
+    responses={404: {"description": "Not found"}},
+)
 
 templates = Jinja2Templates(directory='app/templates')
 
@@ -23,16 +23,9 @@ async def notes(
         request: Request,
         category_id: int | None = None,
         user: User = Depends(get_current_user)
-        # tag: str | None = None,
-        # page: int = 1,
-        # page_size: int = 3,
 ):
-
     notes = await NoteDAO.get_all(
         category_id=category_id,
-        # tag=tag,
-        # page=page,
-        # page_size=page_size
     )
     categorys = await CategoryDAO.get_all()
     return templates.TemplateResponse(
@@ -42,35 +35,12 @@ async def notes(
             "note": {},
             "user": user,
             "notes": notes,
-            "categorys": categorys,
-            "filters": {
-                # "author_id": author_id,
-                # "tag": tag,
-            }
+            "categorys": categorys
         }
     )
 
-
-class NoteAdd(BaseModel):
-    title: str = Field(title="Note title", min_length=2)
-    content: Annotated[str, Field(min_length=2)]
-    category_id: int
-
-class NoteDelete(BaseModel):
-    id: int = Field(title="Query string", gt=0, le=100)
-    model_config = {
-        "extra": "forbid",
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "id": 1
-                }
-            ]
-        }
-    }
-
 @router.get('/note-edit/{id}')
-async def notes(request: Request, id: int):
+async def note_edit(request: Request, id: int):
     note = await NoteDAO.find_one_or_none_by_id(data_id=id)
     categorys = await CategoryDAO.get_all()
     return templates.TemplateResponse(
@@ -78,18 +48,28 @@ async def notes(request: Request, id: int):
         {
             "request": request,
             "note": note,
+            "image": Note.find_note_image(id),
             "categorys": categorys
         }
     )
 
 @router.post('/note-add')
-async def note_add(data: Annotated[NoteAdd, Form()], id: Annotated[int | None, Query()] = None):
+async def note_add(
+        data: Annotated[NoteAdd, Form()],
+        id: Annotated[int | None, Query()] = None,
+):
+    if data.delete_image and id:
+        Note.remove_note_image(id)
     if data.category_id == 0:
         data.category_id = None
+    values = data.model_dump()
+    image = values['image']
+    del(values['image'], values['delete_image'])
     if id:
-        await NoteDAO.update_by_id(id=id, **data.model_dump())
+        await NoteDAO.update_by_id(id=id, **values)
     else:
-        await NoteDAO.add(**data.model_dump())
+        id = await NoteDAO.add(**values)
+    Note.save_note_image(image, id)
     return RedirectResponse("/notes", status_code=302)
 
 @router.delete('/note-delete/{id}')
@@ -97,13 +77,10 @@ async def note_delete(query: Annotated[NoteDelete, Path()]):
     result = await NoteDAO.delete(id=query.id)
     return {'result': result}
 
-# multiple body / single / json
 @router.post('/note-pin/')
 async def note_pin(id: Annotated[int, Body()], unpin: Annotated[bool, Body()]):
-    #await NoteDAO.update(id=id, pinned=(not unpin))
     await NoteDAO.update_by_id(id=id, pinned=(not unpin))
     return {'id': id, 'unpin': unpin}
-
 
 @router.get("/login/")
 async def login_page(request: Request):

@@ -21,7 +21,8 @@ class BaseDAO:
     @connection
     async def add(cls, session: AsyncSession, **values):
         new_instance = cls.model(**values)
-        return await cls.__add_instance(session, new_instance)
+        await cls.__add_instance(session, new_instance)
+        return new_instance.id
 
     @classmethod
     @connection

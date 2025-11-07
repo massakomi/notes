@@ -1,8 +1,11 @@
-function addNote() {
-    const formDataToJson = (formData) => JSON.stringify(Object.fromEntries(formData));
-    const formElement = document.querySelector('form');
-    const jsonData = formDataToJson(new FormData(formElement));
+function addNote(formElement) {
+    formElement.querySelector('[name="content"]').value = quill.getSemanticHTML()
+    // const formDataToJson = (formData) => JSON.stringify(Object.fromEntries(formData));
+    // const jsonData = formDataToJson(new FormData(formElement));
+    formElement.submit()
 }
+
+// Авторизация
 
 async function login(formElement) {
     let body = Object.fromEntries(new FormData(formElement))
@@ -31,6 +34,8 @@ async function logout() {
     location.href = '/'
 }
 
+// Заметки
+
 async function noteDelete(id) {
     const url = '/note-delete/' + id
     await sendQuery(url, {}, 'DELETE')
@@ -43,6 +48,8 @@ async function togglePin(id, unpin = false) {
     await sendQuery(url, body)
     location.reload()
 }
+
+// Общие методы
 
 async function sendQuery(url, body, method='POST') {
     let response = await fetch(url, {

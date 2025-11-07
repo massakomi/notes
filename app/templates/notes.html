@@ -20,10 +20,10 @@
     {% for note in notes %}
     <div class="note">
         <h2>{{ note.title }}</h2>
-        <p>{{ note.content }}</p>
+        <div style="{{ note.style }}">{{ note.content | safe }}</div>
         <span data-bs-toggle="but">{{ note.created_at.strftime('%d %B %Y') }}</span>
-        <a href="/note-edit/{{ note.id }}" class="text-primary">Редактировать</a>
-        <span onclick="noteDelete('{{ note.id }}')" class="text-danger" role="button">Удалить</span>
+        <a href="/note-edit/{{ note.id }}" class="text-primary">{% include 'partials/icon-edit.html' %}</a>
+        <span onclick="noteDelete('{{ note.id }}')" class="text-danger" role="button">{% include 'partials/icon-delete.html' %}</span>
         {% if note.pinned %}
             <span onclick="togglePin('{{ note.id }}', true)" role="button">pinned</span>
         {% else %}

@@ -1,3 +1,5 @@
+import glob
+import os
 from typing import Text
 
 from sqlalchemy import ForeignKey, text
@@ -8,6 +10,7 @@ from app.database import Base, str_uniq
 class Note(Base):
     title: Mapped[str]
     content: Mapped[Text]
+    style: Mapped[str | None]
     pinned: Mapped[bool] = mapped_column(default=False, server_default=text("'false'"))
     category_id: Mapped[int | None] = mapped_column(ForeignKey('categorys.id'))
     category: Mapped["Category"] = relationship(
@@ -15,6 +18,31 @@ class Note(Base):
         back_populates="notes",
         lazy="joined"
     )
+
+    @staticmethod
+    def find_note_image(id):
+        image_mask = os.getcwd() + '/app/static/images/' + str(id) + '.*'
+        files = glob.glob(image_mask)
+        image = None
+        if len(files):
+            image = '/static/images/' + os.path.basename(files[0])
+        return image
+
+    @staticmethod
+    def remove_note_image(id):
+        image_mask = os.getcwd() + '/app/static/images/' + str(id) + '.*'
+        files = glob.glob(image_mask)
+        if len(files):
+            os.remove(files[0])
+
+    @staticmethod
+    def save_note_image(image, id):
+        if image.filename:
+            ext = os.path.splitext(image.filename)[1]
+            path = os.getcwd() + '/app/static/images/' + str(id) + ext
+            contents = image.file.read()
+            with open(path, 'wb') as f:
+                f.write(contents)
 
 class Category(Base):
     title: Mapped[str]
