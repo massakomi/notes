@@ -16,8 +16,8 @@ class UserBase(EmailModel):
 
     @field_validator("phone_number")
     def validate_phone_number(cls, value: str) -> str:
-        if not re.match(r'^\+\d{5,15}$', value):
-            raise ValueError('Номер телефона должен начинаться с "+" и содержать от 5 до 15 цифр')
+        if not re.match(r'^\+\d{11}$', value):
+            raise ValueError('Номер телефона должен начинаться с "+" и содержать 11 цифр')
         return value
 
 
@@ -29,13 +29,17 @@ class SUserRegister(UserBase):
     def check_password(self) -> Self:
         if self.password != self.confirm_password:
             raise ValueError("Пароли не совпадают")
-        self.password = get_password_hash(self.password)  # хешируем пароль до сохранения в базе данных
+        if self.password:
+            self.password = get_password_hash(self.password)
         return self
 
 
 class SUserAddDB(UserBase):
     password: str = Field(min_length=5, description="Пароль в формате HASH-строки")
 
+class SUserProfile(SUserRegister):
+    password: str | None = Field(None, min_length=4, max_length=50, description="Пароль, от 5 до 50 знаков")
+    confirm_password: str | None = Field(None, min_length=4, max_length=50, description="Повторите пароль")
 
 class SUserAuth(EmailModel):
     password: str = Field(min_length=5, max_length=50, description="Пароль, от 5 до 50 знаков")

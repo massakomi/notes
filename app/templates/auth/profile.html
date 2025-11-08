@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<form method="post">
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text" class="form-control" name="phone_number" placeholder="" value="{{ user.phone_number }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">First name</label>
+      <input type="text" class="form-control" name="first_name" placeholder="" value="{{ user.first_name }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Last name</label>
+      <input type="text" class="form-control" name="last_name" placeholder="" value="{{ user.last_name }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email address</label>
+      <input type="email" class="form-control" name="email" placeholder="name@example.com" value="{{ user.email }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" placeholder="" value="">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password confirm</label>
+      <input type="password" class="form-control" name="confirm_password" placeholder="" value="">
+    </div>
+    <input type="button" class="btn btn-outline-primary" value="Сохранить" onclick="profileSave(this.parentNode)" />
+</form>
+
+{% endblock %}

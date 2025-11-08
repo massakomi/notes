@@ -10,22 +10,15 @@ function addNote(formElement) {
 async function login(formElement) {
     let body = Object.fromEntries(new FormData(formElement))
     let result = await sendQuery('/auth/login', body)
-    if (result === true) {
-        location.href = '/notes'
-    } else {
-        alert(result.detail[0].msg)
-    }
+    displayResult(result, '/notes/')
 }
 
 async function register(formElement) {
     let body = Object.fromEntries(new FormData(formElement))
     let result = await sendQuery('/auth/register', body)
-    if (result === true) {
+    displayResult(result, async function() {
         await login(formElement)
-        // location.href = '/login'
-    } else {
-        alert(result.detail)
-    }
+    })
 }
 
 async function logout() {
@@ -34,19 +27,31 @@ async function logout() {
     location.href = '/'
 }
 
+async function profileSave(formElement) {
+    let body = Object.fromEntries(new FormData(formElement))
+    if (body.password === "") {
+        delete body.password
+    }
+    if (body.confirm_password === "") {
+        delete body.confirm_password
+    }
+    let result = await sendQuery('/auth/profile-edit/', body)
+    displayResult(result, '/profile/')
+}
+
 // Заметки
 
 async function noteDelete(id) {
     const url = '/note-delete/' + id
-    await sendQuery(url, {}, 'DELETE')
-    location.reload()
+    let result = await sendQuery(url, {}, 'DELETE')
+    displayResult(result, true)
 }
 
 async function togglePin(id, unpin = false) {
     let body = {id, unpin}
     const url = '/note-pin/'
-    await sendQuery(url, body)
-    location.reload()
+    let result = await sendQuery(url, body)
+    displayResult(result, true)
 }
 
 // Общие методы
@@ -65,11 +70,30 @@ async function sendQuery(url, body, method='POST') {
         return true
     } else {
         try {
-            return await response.json()
-            // console.log(json)
-            // await Promise.reject(response)
+            let json = await response.json()
+            json.error = true
+            return json
         } catch (e) {
-            console.error(e.status, e.statusText)
+            return {'error': true, 'msg': response.statusText}
+        }
+    }
+}
+
+function displayResult(result, callback) {
+    console.log(result)
+    if (result.error) {
+        if (result.detail) {
+            alert(result.detail[0].msg)
+        } else {
+            alert(result.msg)
+        }
+    } else if (callback) {
+        if (typeof callback === 'function') {
+            callback()
+        } else if (callback === true) {
+            location.reload()
+        } else {
+            location.href = callback
         }
     }
 }

@@ -1,26 +1,29 @@
 from typing import List
+
 from fastapi import APIRouter, Response, Depends, HTTPException
-from pydantic import BaseModel
 from starlette import status
 
-#from loguru import logger
-
-from app.auth.dependencies import get_current_user, get_current_admin_user
+from app.auth.auth import authenticate_user, create_access_token
+from app.auth.dependencies import get_current_user
+from app.auth.schemas import SUserRegister, SUserAuth, EmailModel, SUserAddDB, SUserInfo, SUserProfile
 from app.dao.dao import UsersDAO
 from app.models import User
-#from app.exceptions import UserAlreadyExistsException, IncorrectEmailOrPasswordException
-from app.auth.auth import authenticate_user, create_access_token
-
-from app.auth.schemas import SUserRegister, SUserAuth, EmailModel, SUserAddDB, SUserInfo
-from sqlalchemy.ext.asyncio import AsyncSession
-
-#from app.dao.session_maker import TransactionSessionDep, SessionDep
 
 router = APIRouter(prefix='/auth', tags=['Auth'])
 
+@router.post("/profile-edit/")
+async def profile_edit(user_data: SUserProfile) -> dict:
+    user = await UsersDAO.find_one_or_none(filters=EmailModel(email=user_data.email))
+    if not user:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Пользователь не существует')
+    if not user_data.password:
+        del user_data.password
+    del user_data.confirm_password
+    await UsersDAO.update_by_id(id=user.id, values=user_data)
+    return {'message': f'Профиль обновлен!'}
+
 @router.post("/register/")
 async def register_user(user_data: SUserRegister) -> dict:
-    print("Register")
     user = await UsersDAO.find_one_or_none(filters=EmailModel(email=user_data.email))
     if user:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Пользователь уже существует')

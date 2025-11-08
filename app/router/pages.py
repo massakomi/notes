@@ -62,12 +62,12 @@ async def note_add(
         Note.remove_note_image(id)
     if data.category_id == 0:
         data.category_id = None
-    values = data.model_dump()
-    image = values['image']
-    del(values['image'], values['delete_image'])
+    image = data.image
+    del(data.image, data.delete_image)
     if id:
-        await NoteDAO.update_by_id(id=id, **values)
+        await NoteDAO.update_by_id(id=id, values=data)
     else:
+        values = data.model_dump()
         id = await NoteDAO.add(**values)
     Note.save_note_image(image, id)
     return RedirectResponse("/notes", status_code=302)
@@ -97,6 +97,17 @@ async def register_page(request: Request):
         "auth/register.html",
         {
             "request": request,
+            "random": random.randint(1000, 9999),
+        }
+    )
+
+@router.get("/profile/")
+async def profile_page(request: Request, user: User = Depends(get_current_user)):
+    return templates.TemplateResponse(
+        "auth/profile.html",
+        {
+            "request": request,
+            "user": user,
             "random": random.randint(1000, 9999),
         }
     )

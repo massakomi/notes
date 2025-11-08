@@ -53,14 +53,12 @@ class BaseDAO:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     # UPDATE методы
     @classmethod
-    async def update_by_id(cls, id: int, **values):
-        # filter_dict = filters.model_dump(exclude_unset=True)
-        # values_dict = values.model_dump(exclude_unset=True)
-        # logger.info(f"Обновление записей {cls.model.__name__} по фильтру: {filter_dict} с параметрами: {values_dict}")
+    async def update_by_id(cls, id: int, values: BaseModel):
+        values_dict = values.model_dump(exclude_unset=True)
         query = (
             sqlalchemy_update(cls.model)
             .filter_by(id=id)
-            .values(values)
+            .values(values_dict)
             #.execution_options(synchronize_session="fetch")
         )
         return await cls.execute_commit(query=query)
