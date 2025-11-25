@@ -1,4 +1,3 @@
-import random
 from typing import Annotated
 
 from fastapi import APIRouter, Request, Body, Form, Query, Path, Depends
@@ -39,7 +38,7 @@ async def notes(
         }
     )
 
-@router.get('/note-edit/{id}')
+@router.get('/note-edit/{id}/')
 async def note_edit(request: Request, id: int):
     note = await NoteDAO.find_one_or_none_by_id(data_id=id)
     categorys = await CategoryDAO.get_all()
@@ -53,7 +52,7 @@ async def note_edit(request: Request, id: int):
         }
     )
 
-@router.post('/note-add')
+@router.post('/note-add/')
 async def note_add(
         data: Annotated[NoteAdd, Form()],
         id: Annotated[int | None, Query()] = None,
@@ -72,7 +71,7 @@ async def note_add(
     Note.save_note_image(image, id)
     return RedirectResponse("/notes", status_code=302)
 
-@router.delete('/note-delete/{id}')
+@router.delete('/note-delete/{id}/')
 async def note_delete(query: Annotated[NoteDelete, Path()]):
     result = await NoteDAO.delete(id=query.id)
     return {'result': result}
@@ -82,32 +81,3 @@ async def note_pin(id: Annotated[int, Body()], unpin: Annotated[bool, Body()]):
     await NoteDAO.update_by_id(id=id, pinned=(not unpin))
     return {'id': id, 'unpin': unpin}
 
-@router.get("/login/")
-async def login_page(request: Request):
-    return templates.TemplateResponse(
-        "auth/login.html",
-        {
-            "request": request,
-        }
-    )
-
-@router.get("/register/")
-async def register_page(request: Request):
-    return templates.TemplateResponse(
-        "auth/register.html",
-        {
-            "request": request,
-            "random": random.randint(1000, 9999),
-        }
-    )
-
-@router.get("/profile/")
-async def profile_page(request: Request, user: User = Depends(get_current_user)):
-    return templates.TemplateResponse(
-        "auth/profile.html",
-        {
-            "request": request,
-            "user": user,
-            "random": random.randint(1000, 9999),
-        }
-    )

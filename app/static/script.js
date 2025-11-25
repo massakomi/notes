@@ -39,9 +39,23 @@ async function profileSave(formElement) {
     displayResult(result, '/profile/')
 }
 
+// Категории
+
+async function categoryDelete(id) {
+    if (!confirm("Подтвердите...")) {
+        return false
+    }
+    const url = '/category/delete/' + id
+    let result = await sendQuery(url, {}, 'DELETE')
+    displayResult(result, true)
+}
+
 // Заметки
 
 async function noteDelete(id) {
+    if (!confirm("Подтвердите...")) {
+        return false
+    }
     const url = '/note-delete/' + id
     let result = await sendQuery(url, {}, 'DELETE')
     displayResult(result, true)
@@ -57,13 +71,18 @@ async function togglePin(id, unpin = false) {
 // Общие методы
 
 async function sendQuery(url, body, method='POST') {
-    let response = await fetch(url, {
-        method: method,
-        body: JSON.stringify(body),
-        headers: {
-            "Content-Type": "application/json"
-        }
-    })
+    let response
+    try {
+       response = await fetch(url, {
+            method: method,
+            body: JSON.stringify(body),
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+    } catch (e) {
+        return {'error': true, 'msg': e.toString()}
+    }
     if (response.ok) {
         let text = await response.text();
         console.log(text)

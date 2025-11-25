@@ -10,7 +10,8 @@ from app.auth.dependencies import get_current_user
 from app.models import User
 from app.router.auth import router as router_auth
 from app.router.pages import router as router_page
-from app.router.test import router as router_test
+from app.router.user import router as router_user
+from app.router.category import router as router_category
 
 app = FastAPI()
 templates = Jinja2Templates(directory='app/templates')
@@ -34,8 +35,6 @@ async def internal_server_error_handler(request: Request, e: Exception):
 
 @app.get("/")
 def home_page(request: Request, user: User = Depends(get_current_user)):
-    print(user)
-    print(user.email)
     return templates.TemplateResponse(
         "home.html",
         {
@@ -45,8 +44,9 @@ def home_page(request: Request, user: User = Depends(get_current_user)):
     )
 
 app.include_router(router_auth)
-app.include_router(router_test)
+app.include_router(router_user)
 app.include_router(router_page)
+app.include_router(router_category)
 
 
  
